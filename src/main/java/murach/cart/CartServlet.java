@@ -30,6 +30,17 @@ public class CartServlet extends HttpServlet {
             action = "shop";
         }
 
+        if (action.equals("remove")) {
+            HttpSession session = request.getSession();
+            Cart cart = (Cart) session.getAttribute("cart");
+            if (cart != null) {
+                cart.updateItem(request.getParameter("productCode"), 0);
+                session.setAttribute("cart", cart);
+            }
+            getServletContext().getRequestDispatcher("/cart.jsp").forward(request, response);
+            return;
+        }
+
         String productCode = request.getParameter("productCode");
         if (productCode != null) {
             final Object lock = request.getSession().getId().intern();

@@ -10,7 +10,7 @@
         <th class="right">Price</th>
         <th></th>
     </tr>
-    <c:forEach var="product" items="${products}">
+    <c:forEach var="product" items="${sessionScope.products}">
         <tr>
             <td>${product.description}</td>
             <td class="right">${product.priceCurrencyFormat}</td>
