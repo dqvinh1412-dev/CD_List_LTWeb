@@ -53,7 +53,10 @@ public class SqlGatewayDAO {
         }
         PGSimpleDataSource dataSource = new PGSimpleDataSource();
         String port = System.getenv().getOrDefault("GATEWAY_DB_PORT", "5432");
-        dataSource.setUrl("jdbc:postgresql://127.0.0.1:" + port + "/sql_gateway");
+        String url = System.getenv().getOrDefault("GATEWAY_DB_URL",
+                "jdbc:postgresql://127.0.0.1:" + port + "/sql_gateway");
+        dataSource.setUrl(url);
+        dataSource.setConnectTimeout(5);
         return dataSource.getConnection(user, password);
     }
 }

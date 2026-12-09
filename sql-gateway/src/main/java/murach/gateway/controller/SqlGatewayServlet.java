@@ -35,7 +35,8 @@ public class SqlGatewayServlet extends HttpServlet {
                 request.setAttribute("result", gateway.execute(sql));
             } catch (SQLException e) {
                 String state = e.getSQLState();
-                if (state != null && (state.startsWith("08") || state.startsWith("28"))) {
+                if (state != null && (state.startsWith("08") || state.startsWith("28")
+                        || state.equals("3D000"))) {
                     request.setAttribute("error", "Could not connect to the practice database.");
                 } else {
                     request.setAttribute("error", e.getMessage());

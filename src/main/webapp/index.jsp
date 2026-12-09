@@ -24,4 +24,5 @@
         </tr>
     </c:forEach>
 </table>
+<p><a href="/sql-gateway/">SQL Gateway</a></p>
 </body></html>

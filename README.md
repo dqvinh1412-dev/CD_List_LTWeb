@@ -47,11 +47,26 @@ VALUES ('demo@example.com', 'Minh', 'Le');
 
 Chạy SQL Gateway trên máy cá nhân với cơ sở dữ liệu thực hành. Tài khoản mẫu có quyền đọc và thêm dòng trong bảng `users`.
 
-## 3. Chạy giỏ hàng CD trên Render
+## 3. Chạy hai bài trên cùng Web Service Render
 
 1. Tạo Render Postgres cùng khu vực với Web Service. Trong pgAdmin, dùng thông tin kết nối **External** của Render Postgres, đặt **SSL mode** thành `Require` và chạy [database/cd-list.sql](database/cd-list.sql) trên database đó.
 2. Trong **Environment** của Web Service, đặt `CD_DB_URL` theo mẫu `jdbc:postgresql://<internal-host>:5432/<database>?sslmode=require`. Dùng tên host và database từ thông tin kết nối **Internal** của Render Postgres.
 3. Đặt `CD_DB_USER` và `CD_DB_PASSWORD` theo thông tin PostgreSQL, bấm **Save and deploy**, rồi mở trang để kiểm tra bốn CD mẫu.
+
+Dockerfile ở thư mục gốc đóng gói giỏ hàng ở `/` và SQL Gateway ở `/sql-gateway/`.
+
+1. Trong pgAdmin, dùng kết nối **Render** đã đăng ký. Chạy riêng lệnh `CREATE DATABASE sql_gateway;` trong Query Tool của `cd_list`. Sau đó nhấn **Refresh** ở mục **Databases**.
+2. Mở **Query Tool** của database `sql_gateway` vừa tạo và chạy [sql-gateway.sql](sql-gateway/database/sql-gateway.sql). Tiếp theo chạy các lệnh sau trong cùng database, với một mật khẩu riêng cho `gateway_app`.
+
+```sql
+CREATE ROLE gateway_app LOGIN PASSWORD 'replace-with-a-new-password' CONNECTION LIMIT 5;
+GRANT CONNECT ON DATABASE sql_gateway TO gateway_app;
+GRANT USAGE ON SCHEMA public TO gateway_app;
+GRANT SELECT, INSERT ON TABLE public.users TO gateway_app;
+```
+
+3. Trong **Environment** của Web Service, thêm `GATEWAY_DB_URL` với giá trị `jdbc:postgresql://<internal-host>:5432/sql_gateway?sslmode=require`, `GATEWAY_DB_USER` với giá trị `gateway_app`, và `GATEWAY_DB_PASSWORD` với mật khẩu vừa đặt. Dùng cùng host nội bộ với giỏ hàng. Tài khoản này chỉ cần quyền đọc và thêm dữ liệu mẫu trong bảng `users`.
+4. Chọn **Save, rebuild, and deploy**. Từ trang CD List, bấm **SQL Gateway**, rồi bấm **Execute** để kiểm tra câu `SELECT * FROM users;`.
 
 ## Vai trò các lớp
 
