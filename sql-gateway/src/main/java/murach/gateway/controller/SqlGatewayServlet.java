@@ -17,7 +17,7 @@ public class SqlGatewayServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.setAttribute("sql", "SELECT * FROM User;");
+        request.setAttribute("sql", "SELECT * FROM users;");
         showPage(request, response);
     }
 

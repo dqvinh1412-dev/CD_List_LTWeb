@@ -1,7 +1,7 @@
 package murach.gateway.data;
 
-import com.mysql.cj.jdbc.MysqlDataSource;
 import murach.gateway.model.SqlResult;
+import org.postgresql.ds.PGSimpleDataSource;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -51,9 +51,9 @@ public class SqlGatewayDAO {
         if (user == null || password == null) {
             throw new SQLException("Set GATEWAY_DB_USER and GATEWAY_DB_PASSWORD before starting Tomcat.");
         }
-        MysqlDataSource dataSource = new MysqlDataSource();
-        String port = System.getenv().getOrDefault("GATEWAY_DB_PORT", "3306");
-        dataSource.setURL("jdbc:mysql://127.0.0.1:" + port + "/sql_gateway?allowMultiQueries=false");
+        PGSimpleDataSource dataSource = new PGSimpleDataSource();
+        String port = System.getenv().getOrDefault("GATEWAY_DB_PORT", "5432");
+        dataSource.setUrl("jdbc:postgresql://127.0.0.1:" + port + "/sql_gateway");
         return dataSource.getConnection(user, password);
     }
 }
