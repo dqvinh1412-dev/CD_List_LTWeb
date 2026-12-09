@@ -5,6 +5,6 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 INSERT INTO users (email, first_name, last_name) VALUES
-    ('an@example.com', 'An', 'Nguyen'),
-    ('linh@example.com', 'Linh', 'Tran')
+    ('do.vinh@example.com', 'Vinh', 'Do'),
+    ('nguyen.viet@example.com', 'Viet', 'Nguyen')
 ON CONFLICT (email) DO NOTHING;
