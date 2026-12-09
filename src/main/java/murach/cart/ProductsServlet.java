@@ -4,25 +4,22 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import murach.business.Product;
-import murach.data.ProductIO;
+import murach.data.ProductDAO;
 
 import java.io.IOException;
-import java.util.ArrayList;
+import java.sql.SQLException;
 
 public class ProductsServlet extends HttpServlet {
-    private String path;
-
-    @Override
-    public void init() throws ServletException {
-        path = getServletContext().getRealPath("/WEB-INF/products.txt");
-    }
+    private final ProductDAO products = new ProductDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        ArrayList<Product> products = ProductIO.getProducts(path);
-        request.getSession().setAttribute("products", products);
-        getServletContext().getRequestDispatcher("/index.jsp").forward(request, response);
+        try {
+            request.setAttribute("products", products.findAll());
+        } catch (SQLException e) {
+            throw new ServletException("Could not load the CD list.", e);
+        }
+        request.getRequestDispatcher("/index.jsp").forward(request, response);
     }
 }

@@ -3,24 +3,17 @@ package murach.cart;
 import murach.business.Cart;
 import murach.business.LineItem;
 import murach.business.Product;
-import murach.data.ProductIO;
+import murach.data.ProductDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
-import java.util.ArrayList;
+import java.sql.SQLException;
 
 public class CartServlet extends HttpServlet {
-    private String path;
-
-    @Override
-    public void init() throws ServletException {
-        path = getServletContext().getRealPath("/WEB-INF/products.txt");
-        ArrayList<Product> products = ProductIO.getProducts(path);
-        getServletContext().setAttribute("products", products);
-    }
+    private final ProductDAO products = new ProductDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -32,10 +25,12 @@ public class CartServlet extends HttpServlet {
 
         if (action.equals("remove")) {
             HttpSession session = request.getSession();
-            Cart cart = (Cart) session.getAttribute("cart");
-            if (cart != null) {
-                cart.updateItem(request.getParameter("productCode"), 0);
-                session.setAttribute("cart", cart);
+            synchronized (session.getId().intern()) {
+                Cart cart = (Cart) session.getAttribute("cart");
+                if (cart != null) {
+                    cart.updateItem(request.getParameter("productCode"), 0);
+                    session.setAttribute("cart", cart);
+                }
             }
             getServletContext().getRequestDispatcher("/cart.jsp").forward(request, response);
             return;
@@ -51,9 +46,8 @@ public class CartServlet extends HttpServlet {
                     cart = new Cart();
                 }
 
-                Product product = ProductIO.getProduct(productCode, path);
+                Product product = findProduct(productCode);
                 if (product != null) {
-                    // add item to cart
                     cart.addItem(new LineItem(product, 1));
                 }
                 session.setAttribute("cart", cart);
@@ -61,7 +55,7 @@ public class CartServlet extends HttpServlet {
             action = "cart";
         }
 
-        String url = "/index.jsp";
+        String url = "/loadProducts";
         if (action.equals("cart")) {
             url = "/cart.jsp";
         } else if (action.equals("checkout")) {
@@ -98,18 +92,27 @@ public class CartServlet extends HttpServlet {
                 cart = new Cart();
             }
 
-            Product product = ProductIO.getProduct(productCode, path);
-            if (product != null) {
-                if (quantityString == null) {
-                    // add item to cart
+            if (quantityString == null) {
+                Product product = findProduct(productCode);
+                if (product != null) {
                     cart.addItem(new LineItem(product, 1));
-                } else {
-                    // update item quantity
-                    cart.updateItem(productCode, quantity);
                 }
+            } else {
+                cart.updateItem(productCode, quantity);
             }
             session.setAttribute("cart", cart);
         }
         getServletContext().getRequestDispatcher("/cart.jsp").forward(request, response);
+    }
+
+    private Product findProduct(String code) throws ServletException {
+        if (code == null) {
+            return null;
+        }
+        try {
+            return products.findByCode(code);
+        } catch (SQLException e) {
+            throw new ServletException("Could not load the selected CD.", e);
+        }
     }
 }

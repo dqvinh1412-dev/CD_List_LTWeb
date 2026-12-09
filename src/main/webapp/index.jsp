@@ -10,14 +10,14 @@
         <th class="right">Price</th>
         <th></th>
     </tr>
-    <c:forEach var="product" items="${sessionScope.products}">
+    <c:forEach var="product" items="${products}">
         <tr>
-            <td>${product.description}</td>
+            <td><c:out value="${product.description}"/></td>
             <td class="right">${product.priceCurrencyFormat}</td>
             <td>
                 <form action="cart" method="post">
                     <input type="hidden" name="action" value="cart">
-                    <input type="hidden" name="productCode" value="${product.code}">
+                    <input type="hidden" name="productCode" value="<c:out value='${product.code}'/>">
                     <input type="submit" value="Add To Cart">
                 </form>
             </td>

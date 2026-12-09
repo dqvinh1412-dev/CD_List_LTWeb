@@ -27,7 +27,7 @@
                             <input type="submit" value="Update">
                         </form>
                     </td>
-                    <td>${item.product.description}</td>
+                    <td><c:out value="${item.product.description}"/></td>
                     <td class="right">${item.product.priceCurrencyFormat}</td>
                     <td class="right">${item.totalCurrencyFormat}</td>
                     <td>
